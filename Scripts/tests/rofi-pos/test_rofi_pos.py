@@ -1,7 +1,8 @@
-"""Tests for the shell and Python rofi position helpers against rofi 2.0 and 2.1.
+"""Tests for the shell and Python rofi position helpers against rofi 2.0, 2.1.1 and 2.1.2.
 
-rofi 2.1 reads x-offset/y-offset as pointing inward from an east or south
-anchor; 2.0 read them as screen right/down. pos.lua has its own Lua test.
+rofi 2.1.0 and 2.1.1 read x-offset/y-offset as pointing inward from an east or
+south anchor; every other version reads them as screen right/down (2.1.2
+flipped them back). pos.lua has its own Lua test.
 
 Run from the repo root:  python3 Scripts/tests/rofi-pos/test_rofi_pos.py
 """
@@ -102,6 +103,12 @@ class ShellRofiPosTests(unittest.TestCase):
             "window{location:west south;anchor:west south;x-offset:100px;y-offset:40px;}",
         )
 
+    def test_rofi_212_offsets_point_left_and_up(self):
+        self.assertEqual(
+            self.run_pos((4900, 1400), "2.1.2-dirty"),
+            "window{location:east south;anchor:east south;x-offset:-220px;y-offset:-40px;}",
+        )
+
     def test_unreadable_version_keeps_old_direction(self):
         self.assertEqual(
             self.run_pos((100, 1400), ""),
@@ -122,7 +129,12 @@ class PythonRofiPosTests(unittest.TestCase):
     def test_version_parsing(self):
         inward = self.compositor.rofi_offsets_inward
         self.assertTrue(inward("Version: 2.1.1-dirty"))
-        self.assertTrue(inward("Version: 3.0.0"))
+        self.assertTrue(inward("Version: 2.1.0"))
+        self.assertTrue(inward("Version: 2.1-dirty"))
+        self.assertFalse(inward("Version: 2.1.2-dirty"))
+        self.assertFalse(inward("Version: 2.1.10"))
+        self.assertFalse(inward("Version: 2.2.0"))
+        self.assertFalse(inward("Version: 3.0.0"))
         self.assertFalse(inward("Version: 2.0.0"))
         self.assertFalse(inward("Version: 1.7.5+wayland3"))
         self.assertFalse(inward(""))

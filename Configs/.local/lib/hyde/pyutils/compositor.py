@@ -8,10 +8,11 @@ from typing import Union, Any
 
 
 def rofi_offsets_inward(version_output: str) -> bool:
-    """rofi 2.1 reads x-offset/y-offset as pointing inward from an east or south
-    anchor; 2.0 and older read them as screen right/down. Takes `rofi -v` output."""
-    match = re.search(r"(\d+)\.(\d+)", version_output or "")
-    return bool(match) and (int(match[1]), int(match[2])) >= (2, 1)
+    """rofi 2.1.0 and 2.1.1 read x-offset/y-offset as pointing inward from an east
+    or south anchor; every other version reads them as screen right/down (2.1.2
+    flipped them back). Takes `rofi -v` output."""
+    match = re.search(r"(\d+)\.(\d+)(?:\.(\d+))?", version_output or "")
+    return bool(match) and (int(match[1]), int(match[2])) == (2, 1) and int(match[3] or 0) < 2
 
 
 @functools.lru_cache(maxsize=1)

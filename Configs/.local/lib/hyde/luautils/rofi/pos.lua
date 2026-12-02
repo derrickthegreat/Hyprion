@@ -32,12 +32,14 @@ local function resolve_axis(rel, dim, safe_start, safe_end, required)
     return dir_is_end, offset
 end
 
--- rofi 2.1 reads x-offset/y-offset as pointing inward from an east or south
--- anchor; 2.0 and older read them as screen right/down. Takes `rofi -v` output.
+-- rofi 2.1.0 and 2.1.1 read x-offset/y-offset as pointing inward from an east
+-- or south anchor; every other version reads them as screen right/down (2.1.2
+-- flipped them back). Takes `rofi -v` output.
 function M.offsets_inward(version_output)
-    local major, minor = tostring(version_output or ""):match("(%d+)%.(%d+)")
-    major, minor = tonumber(major), tonumber(minor)
-    return major ~= nil and (major > 2 or (major == 2 and minor >= 1))
+    local major, minor, rest = tostring(version_output or ""):match("(%d+)%.(%d+)(.*)")
+    local patch = rest and rest:match("^%.(%d+)")
+    major, minor, patch = tonumber(major), tonumber(minor), tonumber(patch) or 0
+    return major == 2 and minor == 1 and patch < 2
 end
 
 local inward_cache

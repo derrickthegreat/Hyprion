@@ -1,5 +1,6 @@
--- Checks luautils/rofi/pos.lua against rofi 2.0 and 2.1, which read east/south
--- offsets in opposite directions, with Hyprland and `rofi -v` stubbed out.
+-- Checks luautils/rofi/pos.lua against rofi 2.0, 2.1.1 and 2.1.2. 2.1.0 and
+-- 2.1.1 read east/south offsets in the opposite direction to every other
+-- version. Hyprland and `rofi -v` are stubbed out.
 -- Run from the repo root:  lua Scripts/tests/lua/rofi_pos_test.lua
 
 local root = arg[0]:match("^(.*)/Scripts/tests/lua/[^/]+$") or "."
@@ -52,9 +53,14 @@ end
 
 local pos = pos_for("")
 check("2.1.1 build string reads as inward", pos.offsets_inward("Version: 2.1.1-dirty"), true)
+check("2.1.0 reads as inward", pos.offsets_inward("Version: 2.1.0"), true)
+check("2.1 without a patch number reads as inward", pos.offsets_inward("Version: 2.1-dirty"), true)
+check("2.1.2 build string reads as screen direction", pos.offsets_inward("Version: 2.1.2-dirty"), false)
+check("2.1.10 reads as screen direction", pos.offsets_inward("Version: 2.1.10"), false)
+check("2.2.0 reads as screen direction", pos.offsets_inward("Version: 2.2.0"), false)
 check("2.0.0 reads as screen direction", pos.offsets_inward("Version: 2.0.0"), false)
 check("1.7.x reads as screen direction", pos.offsets_inward("Version: 1.7.5+wayland3"), false)
-check("3.0 reads as inward", pos.offsets_inward("Version: 3.0.0"), true)
+check("3.0 reads as screen direction", pos.offsets_inward("Version: 3.0.0"), false)
 check("no rofi reads as screen direction", pos.offsets_inward(""), false)
 
 -- The clipboard dropdown's estimated size: 23em x 30em at scale 10.
@@ -82,6 +88,14 @@ check(
 	"rofi 2.0, bottom-left cursor: south offset points up",
 	pos_for("Version: 2.0.0").get_rofi_pos(SIZE).str,
 	"window{location:west south;anchor:west south;x-offset:100px;y-offset:-40px;}"
+)
+
+-- The workflow menu bug from Dec 2: cursor in the bottom half on rofi 2.1.2.
+cursor = {x = 4900, y = 1014}
+check(
+	"rofi 2.1.2, bottom-right cursor: east/south offsets point left and up",
+	pos_for("Version: 2.1.2-dirty").get_rofi_pos(SIZE).str,
+	"window{location:east south;anchor:east south;x-offset:-220px;y-offset:-426px;}"
 )
 
 cursor = {x = 2000, y = 300}

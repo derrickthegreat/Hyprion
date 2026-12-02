@@ -628,14 +628,15 @@ get_wallpaper_fill_color() {
     [[ $color =~ ^[0-9a-fA-F]{6}$ ]] || color="000000"
     echo "${color}ff"
 }
-# rofi 2.1 reads x-offset/y-offset as pointing inward from an east or south
-# anchor; 2.0 and older read them as screen right/down. Prints 1 or -1, the
-# sign an east/south menu's distance from its edge needs.
+# rofi 2.1.0 and 2.1.1 read x-offset/y-offset as pointing inward from an east
+# or south anchor; every other version reads them as screen right/down (2.1.2
+# flipped them back). Prints 1 or -1, the sign an east/south menu's distance
+# from its edge needs.
 rofi_edge_sign() {
     local ver
     ver=$(rofi -v 2>/dev/null)
-    if [[ $ver =~ ([0-9]+)\.([0-9]+) ]] &&
-        ((BASH_REMATCH[1] > 2 || (BASH_REMATCH[1] == 2 && BASH_REMATCH[2] >= 1))); then
+    if [[ $ver =~ ([0-9]+)\.([0-9]+)(\.([0-9]+))? ]] &&
+        ((BASH_REMATCH[1] == 2 && BASH_REMATCH[2] == 1 && ${BASH_REMATCH[4]:-0} < 2)); then
         echo 1
     else
         echo -1
